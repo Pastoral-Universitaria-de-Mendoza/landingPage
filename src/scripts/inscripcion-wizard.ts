@@ -46,7 +46,13 @@ export function initInscripcionWizard() {
   const getRadio = (name: string) =>
     form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
 
-  function buildWhatsappUrl(nombre: string, dni: string, opcionPago?: string, tipoInscripcion?: string) {
+  function buildWhatsappUrl(
+    nombre: string,
+    dni: string,
+    opcionPago?: string,
+    tipoInscripcion?: string,
+    medioPago?: string,
+  ) {
     const opcionTxt =
       tipoInscripcion === "dia_visita"
         ? " (Opción: Día de Visita 29/12)"
@@ -55,18 +61,39 @@ export function initInscripcionWizard() {
           : opcionPago === "total"
             ? " (Opción: Pago total)"
             : "";
-    const text = `¡Hola! Soy ${nombre || ""} (DNI ${dni || ""}) y me inscribí al Manos a la Obra 2026${opcionTxt}. Te envío mi comprobante de pago.`;
+    const cierreTxt =
+      medioPago === "efectivo" ? "Quiero coordinar el pago en efectivo." : "Te envío mi comprobante de pago.";
+    const text = `¡Hola! Soy ${nombre || ""} (DNI ${dni || ""}) y me inscribí al Manos a la Obra 2026${opcionTxt}. ${cierreTxt}`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   }
 
   function syncStepWhatsappLink() {
+    const medioPago = getRadio("medio_pago") || "transferencia";
+    const esEfectivo = medioPago === "efectivo";
+
+    const tituloEl = document.getElementById("wa-pago-titulo");
+    const subtituloEl = document.getElementById("wa-pago-subtitulo");
+    const btnLabelEl = document.getElementById("wa-pago-btn-label");
+    if (tituloEl) {
+      tituloEl.textContent = esEfectivo ? "¿Vas a pagar en efectivo?" : "¿Ya hiciste la transferencia?";
+    }
+    if (subtituloEl) {
+      const display = subtituloEl.dataset.display || "";
+      subtituloEl.textContent = esEfectivo
+        ? `Coordiná la entrega del pago por WhatsApp al ${display}.`
+        : `Enviá tu comprobante por WhatsApp al ${display}.`;
+    }
+    if (btnLabelEl) {
+      btnLabelEl.textContent = esEfectivo ? "Coordinar por WhatsApp" : "Enviar comprobante";
+    }
+
     const stepWaBtn = document.getElementById("btn-step-whatsapp");
     if (!stepWaBtn) return;
     const tipoInscripcion = getRadio("tipo_inscripcion");
     const opcionPago = tipoInscripcion === "dia_visita" ? "total" : getRadio("opcion_pago");
     stepWaBtn.setAttribute(
       "href",
-      buildWhatsappUrl(getVal("nombre_completo"), normalizeDni(getVal("dni")), opcionPago, tipoInscripcion),
+      buildWhatsappUrl(getVal("nombre_completo"), normalizeDni(getVal("dni")), opcionPago, tipoInscripcion, medioPago),
     );
   }
 
@@ -518,6 +545,7 @@ export function initInscripcionWizard() {
         forma_traslado: getRadio("forma_traslado"),
         tipo_inscripcion: getRadio("tipo_inscripcion") || "completo",
         opcion_pago: getRadio("tipo_inscripcion") === "dia_visita" ? "total" : (getRadio("opcion_pago") || "total"),
+        medio_pago: getRadio("medio_pago") || "transferencia",
         certificado,
         certificado_taller,
       };
@@ -538,7 +566,13 @@ export function initInscripcionWizard() {
       if (waBtn) {
         waBtn.setAttribute(
           "href",
-          buildWhatsappUrl(payload.nombre_completo, payload.dni, payload.opcion_pago, payload.tipo_inscripcion),
+          buildWhatsappUrl(
+            payload.nombre_completo,
+            payload.dni,
+            payload.opcion_pago,
+            payload.tipo_inscripcion,
+            payload.medio_pago,
+          ),
         );
       }
 
@@ -673,7 +707,8 @@ export function initInscripcionWizard() {
             : "Total";
       const pagoLabel =
         ins.estado_pago === "pagado" ? "Pagado" : ins.estado_pago === "parcial" ? "Señó" : "Pendiente";
-      pagoBadge.textContent = `${pagoLabel} (${opcionLabel})`;
+      const medioLabel = ins.medio_pago === "efectivo" ? "Efectivo" : "Transferencia";
+      pagoBadge.textContent = `${pagoLabel} (${opcionLabel} · ${medioLabel})`;
       pagoBadge.className = "badge badge-md font-heading " + (
         ins.estado_pago === "pagado" ? "badge-success text-success-content" :
         ins.estado_pago === "parcial" ? "badge-warning text-warning-content" :
@@ -686,7 +721,7 @@ export function initInscripcionWizard() {
       if (consultaWaBtn) {
         consultaWaBtn.setAttribute(
           "href",
-          buildWhatsappUrl(ins.nombre_completo, ins.dni, ins.opcion_pago, ins.tipo_inscripcion),
+          buildWhatsappUrl(ins.nombre_completo, ins.dni, ins.opcion_pago, ins.tipo_inscripcion, ins.medio_pago),
         );
       }
 
