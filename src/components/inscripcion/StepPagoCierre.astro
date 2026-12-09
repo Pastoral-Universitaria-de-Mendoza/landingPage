@@ -128,10 +128,33 @@ const {
       </div>
     </fieldset>
 
+    <fieldset class="fieldset space-y-2.5 pt-1">
+      <legend class="fieldset-legend font-heading text-sm sm:text-base text-base-content">
+        Medio de pago
+      </legend>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex items-start gap-3 cursor-pointer bg-base-200/75 p-4 rounded-2xl border border-base-content/15 hover:border-secondary/70 has-[:checked]:border-secondary has-[:checked]:bg-secondary/12 transition-colors">
+          <input type="radio" name="medio_pago" value="transferencia" class="radio radio-secondary radio-sm mt-1 shrink-0" checked />
+          <div class="space-y-0.5 text-sm">
+            <span class="font-heading text-base text-base-content block leading-snug">Transferencia</span>
+            <span class="text-xs text-base-content/80 block">Enviás el comprobante por WhatsApp</span>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 cursor-pointer bg-base-200/75 p-4 rounded-2xl border border-base-content/15 hover:border-secondary/70 has-[:checked]:border-secondary has-[:checked]:bg-secondary/12 transition-colors">
+          <input type="radio" name="medio_pago" value="efectivo" class="radio radio-secondary radio-sm mt-1 shrink-0" />
+          <div class="space-y-0.5 text-sm">
+            <span class="font-heading text-base text-base-content block leading-snug">Efectivo</span>
+            <span class="text-xs text-base-content/80 block">Coordinás el pago por WhatsApp</span>
+          </div>
+        </label>
+      </div>
+    </fieldset>
+
     <div class="pt-4 border-t border-base-content/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="text-xs sm:text-sm text-base-content/85 space-y-0.5">
-        <p class="font-medium text-base-content">¿Ya hiciste la transferencia?</p>
-        <p class="text-xs text-base-content/70">Enviá tu comprobante por WhatsApp al {whatsappDisplay}.</p>
+        <p id="wa-pago-titulo" class="font-medium text-base-content">¿Ya hiciste la transferencia?</p>
+        <p id="wa-pago-subtitulo" data-display={whatsappDisplay} class="text-xs text-base-content/70">Enviá tu comprobante por WhatsApp al {whatsappDisplay}.</p>
       </div>
       <a
         id="btn-step-whatsapp"
@@ -141,7 +164,7 @@ const {
         class="btn btn-sm bg-[#075e54] hover:bg-[#054c44] text-white border-0 rounded-xl font-heading inline-flex items-center gap-2 shrink-0 self-start sm:self-center"
       >
         <WhatsappIcon />
-        Enviar comprobante
+        <span id="wa-pago-btn-label">Enviar comprobante</span>
       </a>
     </div>
   </div>
