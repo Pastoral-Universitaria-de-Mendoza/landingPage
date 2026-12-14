@@ -105,6 +105,32 @@ export function initInscripcionWizard() {
     });
   }
 
+  document.querySelectorAll<HTMLButtonElement>("[data-open-carreras-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const slug = btn.dataset.openCarrerasModal;
+      const modal = slug
+        ? (document.getElementById(`modal-carreras-${slug}`) as HTMLDialogElement | null)
+        : null;
+      modal?.showModal();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-select-area-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const slug = btn.dataset.selectAreaModal;
+      const radio = slug
+        ? form.querySelector<HTMLInputElement>(`input[name="area_pertenencia"][data-area-slug="${slug}"]`)
+        : null;
+      if (radio) {
+        radio.checked = true;
+        syncConditionals();
+        saveDraft();
+      }
+      const modal = btn.closest("dialog") as HTMLDialogElement | null;
+      modal?.close();
+    });
+  });
+
   function switchMode(mode: "nueva" | "consulta") {
     const isConsulta = mode === "consulta";
     tabConsulta.classList.toggle("tab-active", isConsulta);

@@ -116,15 +116,21 @@ const {
         <p class="text-[11px] uppercase font-heading text-secondary tracking-wider mb-1.5">
           Carreras y disciplinas afines:
         </p>
-        <div class="flex flex-wrap gap-1">
-          {carreras.map((carrera) => (
-            <span class="badge badge-neutral badge-sm text-[11px] rounded-md border-0 text-base-content/90">
+        <div class="flex flex-wrap gap-1.5">
+          {carreras.slice(0, 5).map((carrera) => (
+            <span class="badge badge-neutral badge-sm h-auto whitespace-normal text-left py-1 text-[11px] rounded-md border-0 text-base-content/90 leading-snug">
               {carrera}
             </span>
           ))}
-          <span class="badge badge-neutral badge-sm text-[11px] rounded-md border-0 text-base-content/90">
-            Y más...
-          </span>
+          {carreras.length > 5 && (
+            <a
+              href="#directorio-carreras"
+              data-focus-area={slug}
+              class="badge badge-secondary badge-soft badge-sm h-auto py-1 text-[11px] rounded-md font-heading hover:bg-secondary hover:text-secondary-content transition-colors"
+            >
+              +{carreras.length - 5} más · Ver todas
+            </a>
+          )}
         </div>
       </div>
     )}

@@ -124,22 +124,27 @@ const { area } = Astro.props;
 
         <!-- Carreras Afines -->
         <div class="card bg-base-200/60 border border-base-content/10 rounded-3xl p-6 sm:p-8">
-          <h3 class="font-heading text-secondary text-lg sm:text-xl mb-3">
-            Carreras y disciplinas vinculadas:
-          </h3>
+          <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+            <h3 class="font-heading text-secondary text-lg sm:text-xl">
+              Carreras y disciplinas vinculadas:
+            </h3>
+            <span class="badge badge-secondary badge-soft badge-sm font-sans">
+              {area.carreras.length} opciones
+            </span>
+          </div>
           <p class="font-sans text-sm text-base-content/75 mb-4">
             Si estudiás alguna de estas carreras o una disciplina afín, este es tu espacio de pertenencia en la pastoral:
           </p>
           <div class="flex flex-wrap gap-2">
             {area.carreras.map((carrera) => (
-              <span class="badge badge-neutral px-3.5 py-2.5 text-xs sm:text-sm rounded-xl font-heading text-base-content/90 border-0">
+              <span class="badge badge-neutral h-auto whitespace-normal text-left px-3.5 py-2 text-xs sm:text-sm rounded-xl font-heading text-base-content/90 leading-snug border-0">
                 {carrera}
               </span>
             ))}
-            <span class="badge badge-neutral px-3.5 py-2.5 text-xs sm:text-sm rounded-xl font-heading text-secondary border-0">
-              + Carreras afines
-            </span>
           </div>
+          <p class="font-sans text-xs sm:text-sm text-base-content/70 mt-4">
+            ¿Estudiás una tecnicatura, profesorado o carrera afín que no ves en la lista? ¡Sumate igual, te ayudamos a ubicarte!
+          </p>
         </div>
       </div>
 

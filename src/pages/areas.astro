@@ -6,6 +6,9 @@ import { areas } from "../data/areas";
 
 const areasEstudio = areas.filter((a) => a.comunidad === "Comunidad de Estudiantes");
 const areaProfesionales = areas.find((a) => a.slug === "jovenes-profesionales");
+const totalCarrerasEstudio = areasEstudio.reduce((acc, area) => acc + area.carreras.length, 0);
+const normalizeText = (value: string) =>
+  value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 ---
 
 <Layout title="ÁREAS">
@@ -54,6 +57,130 @@ const areaProfesionales = areas.find((a) => a.slug === "jovenes-profesionales");
         </div>
       </div>
 
+      <!-- Directorio Completo de Carreras por Área -->
+      <section
+        id="directorio-carreras"
+        aria-labelledby="directorio-carreras-heading"
+        class="card bg-base-200/75 border border-base-content/10 rounded-3xl p-6 sm:p-10 space-y-6"
+      >
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-base-content/10 pb-5">
+          <div class="max-w-2xl space-y-1.5">
+            <span class="font-display text-secondary text-xs sm:text-sm tracking-widest uppercase">
+              Guía de Pertenencia
+            </span>
+            <h2 id="directorio-carreras-heading" class="font-heading text-secondary text-2xl sm:text-3xl">
+              ¿En qué área entra tu carrera?
+            </h2>
+            <p class="font-sans text-base-content/80 text-sm sm:text-base">
+              Explorá el listado completo por área o buscá tu carrera para saber cuál es tu espacio en la PUM y en Manos a la Obra.
+            </p>
+          </div>
+
+          <label class="input w-full lg:max-w-sm bg-base-100 border-base-content/15 rounded-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-base-content/60 shrink-0" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="carreras-search"
+              type="search"
+              placeholder="Buscá tu carrera (ej: Kinesiología, Sistemas...)"
+              aria-label="Buscar carrera por nombre"
+            />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar carreras por área">
+          <button
+            type="button"
+            data-area-filter="all"
+            aria-pressed="true"
+            class="btn btn-secondary btn-sm rounded-xl font-heading"
+          >
+            Todas ({totalCarrerasEstudio})
+          </button>
+          {areasEstudio.map((area) => (
+            <button
+              type="button"
+              data-area-filter={area.slug}
+              aria-pressed="false"
+              class="btn btn-neutral btn-sm rounded-xl font-heading text-base-content/90"
+            >
+              {area.nombre} ({area.carreras.length})
+            </button>
+          ))}
+        </div>
+
+        <div class="space-y-5">
+          {areasEstudio.map((area) => (
+            <article
+              data-area-panel={area.slug}
+              class="rounded-2xl bg-base-100/75 border border-base-content/10 p-5 sm:p-6 space-y-4"
+            >
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-base-content/10 pb-3.5">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <h3 class="font-display text-secondary text-xl sm:text-2xl">
+                      {area.nombre}
+                    </h3>
+                    <span
+                      data-area-count
+                      data-total={area.carreras.length}
+                      class="badge badge-secondary badge-soft badge-sm font-sans"
+                    >
+                      {area.carreras.length} carreras
+                    </span>
+                  </div>
+                  <p class="font-sans text-xs sm:text-sm text-base-content/75">
+                    {area.lema}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={`/areas/${area.slug}`}
+                    class="btn btn-ghost btn-xs sm:btn-sm rounded-xl font-heading text-base-content/85 hover:text-secondary"
+                  >
+                    Ver área
+                  </a>
+                  <a
+                    href={`/manos-a-la-obra/inscripcion?area=${area.slug}`}
+                    class="btn btn-secondary btn-soft btn-xs sm:btn-sm rounded-xl font-heading"
+                  >
+                    Inscribirme →
+                  </a>
+                </div>
+              </div>
+
+              <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {area.carreras.map((carrera) => (
+                  <li
+                    data-career-item
+                    data-career-name={normalizeText(carrera)}
+                    class="rounded-xl bg-base-200/75 border border-base-content/10 px-3.5 py-2.5 text-sm text-base-content/95 leading-snug flex items-start gap-2.5"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0 mt-2" aria-hidden="true"></span>
+                    <span>{carrera}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <div
+          id="carreras-empty"
+          class="hidden rounded-2xl bg-base-100/70 border border-base-content/10 p-6 text-center space-y-3"
+        >
+          <p class="font-sans text-sm sm:text-base text-base-content/85">
+            No encontramos carreras con ese término. Si estudiás una disciplina afín, podés sumarte igual al área más cercana.
+          </p>
+          <button type="button" id="carreras-clear" class="btn btn-secondary btn-sm rounded-xl font-heading">
+            Mostrar todas las carreras
+          </button>
+        </div>
+      </section>
+
       <!-- Comunidad de Jóvenes Profesionales -->
       <div class="card bg-secondary text-secondary-content p-8 sm:p-10 rounded-3xl relative overflow-hidden shadow-xl">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
@@ -89,4 +216,85 @@ const areaProfesionales = areas.find((a) => a.slug === "jovenes-profesionales");
       </div>
     </div>
   </section>
+
+  <script>
+    const searchInput = document.getElementById("carreras-search") as HTMLInputElement | null;
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-area-filter]"));
+    const areaPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-area-panel]"));
+    const emptyBox = document.getElementById("carreras-empty");
+    const clearBtn = document.getElementById("carreras-clear");
+    const cardTriggers = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-focus-area]"));
+    const directorySection = document.getElementById("directorio-carreras");
+
+    let activeArea = "all";
+    const normalize = (value: string) =>
+      value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+    function applyFilters() {
+      const query = normalize(searchInput?.value ?? "");
+      let visiblePanels = 0;
+
+      for (const btn of filterButtons) {
+        const isSelected = btn.dataset.areaFilter === activeArea;
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.classList.toggle("btn-secondary", isSelected);
+        btn.classList.toggle("btn-neutral", !isSelected);
+        btn.classList.toggle("text-base-content/90", !isSelected);
+      }
+
+      for (const panel of areaPanels) {
+        const slug = panel.dataset.areaPanel ?? "";
+        const areaMatch = activeArea === "all" || activeArea === slug;
+        const items = Array.from(panel.querySelectorAll<HTMLElement>("[data-career-item]"));
+        let visibleItems = 0;
+
+        for (const item of items) {
+          const name = item.dataset.careerName ?? "";
+          const matchesQuery = !query || name.includes(query);
+          item.classList.toggle("hidden", !matchesQuery);
+          if (matchesQuery) visibleItems++;
+        }
+
+        const countBadge = panel.querySelector<HTMLElement>("[data-area-count]");
+        if (countBadge) {
+          const total = countBadge.dataset.total ?? String(items.length);
+          countBadge.textContent = query
+            ? `${visibleItems} de ${total} carreras`
+            : `${total} carreras`;
+        }
+
+        const showPanel = areaMatch && visibleItems > 0;
+        panel.classList.toggle("hidden", !showPanel);
+        if (showPanel) visiblePanels++;
+      }
+
+      emptyBox?.classList.toggle("hidden", visiblePanels > 0);
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeArea = btn.dataset.areaFilter ?? "all";
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener("input", applyFilters);
+
+    clearBtn?.addEventListener("click", () => {
+      activeArea = "all";
+      if (searchInput) searchInput.value = "";
+      applyFilters();
+      searchInput?.focus();
+    });
+
+    cardTriggers.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        activeArea = link.dataset.focusArea ?? "all";
+        if (searchInput) searchInput.value = "";
+        applyFilters();
+        directorySection?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  </script>
 </Layout>
