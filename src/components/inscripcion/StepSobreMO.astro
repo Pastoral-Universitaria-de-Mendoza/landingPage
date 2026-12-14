@@ -9,6 +9,8 @@ import {
 
 const areasInscripcion = areas.filter((a) => a.slug !== "jovenes-profesionales");
 const saludCalendarUrl = SALUD_CALENDAR_URL;
+const formatPreviewCarrera = (carrera: string) =>
+  carrera.startsWith("Profesorados (") ? "Profesorados" : carrera;
 ---
 
 <div data-step="4" class="hidden space-y-5">
@@ -114,32 +116,59 @@ const saludCalendarUrl = SALUD_CALENDAR_URL;
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {areasInscripcion.map((area) => (
-        <div class="card bg-base-100/80 border border-base-content/15 hover:border-secondary rounded-2xl p-4 transition-colors has-[:checked]:border-secondary has-[:checked]:bg-base-100">
-          <div class="flex items-start justify-between gap-2">
-            <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-              <input
-                type="radio"
-                name="area_pertenencia"
-                value={area.nombre}
-                data-area-slug={area.slug}
-                class="radio radio-secondary radio-sm"
-                required
-              />
-              <span class="font-heading text-base text-secondary">{area.nombre}</span>
-            </label>
-            <a
-              href={`/areas/${area.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-[11px] text-base-content/75 hover:text-secondary underline shrink-0"
-            >
-              Ver área ↗
-            </a>
+        <div class="card bg-base-100/80 border border-base-content/15 hover:border-secondary rounded-2xl p-4 transition-colors has-[:checked]:border-secondary has-[:checked]:bg-base-100 flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                <input
+                  type="radio"
+                  name="area_pertenencia"
+                  value={area.nombre}
+                  data-area-slug={area.slug}
+                  class="radio radio-secondary radio-sm"
+                  required
+                />
+                <span class="font-heading text-base text-secondary">{area.nombre}</span>
+              </label>
+              <a
+                href={`/areas/${area.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[11px] text-base-content/75 hover:text-secondary underline shrink-0"
+              >
+                Ver área ↗
+              </a>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              {area.carreras.slice(0, 5).map((c) => (
+                <span class="badge badge-neutral badge-xs h-auto whitespace-normal text-left text-[11px] px-2 py-1 leading-snug border-0">
+                  {formatPreviewCarrera(c)}
+                </span>
+              ))}
+              <span class="badge badge-neutral badge-xs h-auto whitespace-normal text-left text-[11px] px-2 py-1 leading-snug text-secondary border-0">
+                + Carreras afines
+              </span>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1 mt-2.5">
-            {area.carreras.map((c) => (
-              <span class="badge badge-neutral badge-xs text-[11px] px-2 py-2 border-0">{c}</span>
-            ))}
+          <div class="pt-1 border-t border-base-content/10 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-base-content/60">
+              +{area.carreras.length - 5} carreras más
+            </span>
+            <button
+              type="button"
+              data-open-carreras-modal={area.slug}
+              class="btn btn-ghost btn-xs h-auto min-h-0 px-2 py-1 text-[11px] text-secondary hover:bg-secondary/10 rounded-lg font-sans font-medium inline-flex items-center gap-1"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                <path d="M8 6h13" />
+                <path d="M8 12h13" />
+                <path d="M8 18h13" />
+                <path d="M3 6h.01" />
+                <path d="M3 12h.01" />
+                <path d="M3 18h.01" />
+              </svg>
+              Ver las {area.carreras.length} carreras
+            </button>
           </div>
         </div>
       ))}

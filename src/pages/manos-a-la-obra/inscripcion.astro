@@ -12,7 +12,10 @@ import StepPagoCierre from "../../components/inscripcion/StepPagoCierre.astro";
 import SuccessScreen from "../../components/inscripcion/SuccessScreen.astro";
 import ConsultaDniSection from "../../components/inscripcion/ConsultaDniSection.astro";
 import WhatsappIcon from "../../components/inscripcion/WhatsappIcon.astro";
+import { areas } from "../../data/areas";
 import { DEFAULT_API_URL } from "../../data/inscripcion-mo";
+
+const areasInscripcion = areas.filter((a) => a.slug !== "jovenes-profesionales");
 
 const stepTitles = [
   "Bases",
@@ -157,6 +160,69 @@ const contactosInscripcion = [
         <button type="submit">Cerrar</button>
       </form>
     </dialog>
+
+    {areasInscripcion.map((area) => (
+      <dialog
+        id={`modal-carreras-${area.slug}`}
+        closedby="any"
+        aria-labelledby={`modal-carreras-title-${area.slug}`}
+        class="modal"
+      >
+        <div class="modal-box bg-base-200 border border-secondary/40 rounded-3xl max-w-2xl space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id={`modal-carreras-title-${area.slug}`} class="font-heading text-xl sm:text-2xl text-secondary">
+                  Carreras de {area.nombre}
+                </h1>
+                <span class="badge badge-secondary badge-soft badge-sm font-sans">
+                  {area.carreras.length} carreras
+                </span>
+              </div>
+              <p class="font-sans text-xs sm:text-sm text-base-content/75">
+                {area.lema}
+              </p>
+            </div>
+            <form method="dialog">
+              <button type="submit" class="btn btn-sm btn-circle btn-ghost" aria-label="Cerrar">
+                ✕
+              </button>
+            </form>
+          </div>
+
+          <div class="max-h-[55dvh] overflow-y-auto pr-1">
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {area.carreras.map((carrera) => (
+                <li class="bg-base-100/80 border border-base-content/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-base-content/95 leading-snug flex items-start gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0 mt-1.5" aria-hidden="true"></span>
+                  <span>{carrera}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p class="font-sans text-xs text-base-content/70">
+            ¿Estudiás una tecnicatura o carrera afín que no figura en la lista? Podés elegir esta área igual.
+          </p>
+
+          <div class="modal-action pt-1 flex-wrap gap-2">
+            <button
+              type="button"
+              data-select-area-modal={area.slug}
+              class="btn btn-secondary btn-sm rounded-xl font-heading"
+            >
+              Elegir {area.nombre}
+            </button>
+            <form method="dialog">
+              <button type="submit" class="btn btn-ghost btn-sm rounded-xl">Cerrar</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button type="submit">Cerrar</button>
+        </form>
+      </dialog>
+    ))}
   </section>
 
   <script>

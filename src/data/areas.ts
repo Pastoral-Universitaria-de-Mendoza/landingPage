@@ -36,13 +36,34 @@ export const areas: AreaData[] = [
       "Articulación con organizaciones barriales e instituciones públicas de Mendoza."
     ],
     carreras: [
-      "Derecho",
-      "Ciencia Política",
-      "Sociología",
-      "Comunicación Social",
-      "Economía",
+      "Derecho / Abogacía",
+      "Escribanía",
       "Relaciones Internacionales",
-      "Trabajo Social"
+      "Ciencia Política",
+      "Ciencias Sociales",
+      "Sociología",
+      "Trabajo Social",
+      "Gestión Pública",
+      "Niñez, Adolescencia y Familia",
+      "Comunicación Social",
+      "Periodismo",
+      "Locución",
+      "Economía",
+      "Contabilidad / Contador Público",
+      "Administración",
+      "Gestión de Empresas",
+      "Comercio Internacional / Comercio Exterior y Aduanas",
+      "Logística",
+      "Comercialización",
+      "Martillero Público",
+      "Corredor Inmobiliario",
+      "Recursos Humanos / Relaciones Humanas",
+      "Relaciones Institucionales",
+      "Relaciones Públicas",
+      "Ceremonial y Protocolo",
+      "Criminalística",
+      "Antropología",
+      "Gastronomía"
     ],
     bannerImg: "/images/areas/banner-sociales.webp",
     whatsappUrl:
@@ -76,7 +97,7 @@ export const areas: AreaData[] = [
     descripcionCorta:
       "Desarrollo de soluciones técnicas, infraestructura, sustentabilidad e innovación tecnológica al servicio de la comunidad.",
     presentacion:
-      "El Área de Ingenio está conformada por estudiantes de las diversas ingenierías, informática, sistemas y ciencias exactas. Ponemos el conocimiento científico y la capacidad técnica en acción para resolver desafíos concretos de infraestructura, sustentabilidad ambiental y transformación digital en las comunidades que acompañamos.",
+      "El Área de Ingenio está conformada por estudiantes de las diversas ingenierías, arquitectura, informática, sistemas y ciencias exactas. Ponemos el conocimiento científico y la capacidad técnica en acción para resolver desafíos concretos de infraestructura, sustentabilidad ambiental y transformación digital en las comunidades que acompañamos.",
     queHacemos: [
       "Relevamiento y proyectos de infraestructura y mejoras edilicias en barrios vulnerables.",
       "Talleres de alfabetización digital y uso de tecnologías aplicadas.",
@@ -84,11 +105,27 @@ export const areas: AreaData[] = [
       "Proyectos de energías renovables, cuidado del agua y sustentabilidad ambiental."
     ],
     carreras: [
-      "Ingenierías",
+      "Arquitectura",
+      "Ingeniería Civil",
+      "Ingeniería Industrial",
+      "Ingeniería de Petróleos",
+      "Ingeniería Mecatrónica",
+      "Ingeniería Electromecánica",
+      "Ingeniería Electrónica",
+      "Ingeniería Química",
+      "Bioingeniería",
+      "Higiene y Seguridad",
+      "Ingeniería Agronómica (Agronomía)",
+      "Ingeniería en Recursos Naturales Renovables",
+      "Enología y Viticultura",
+      "Agrimensura",
+      "Gestión Ambiental",
+      "Ciencias Exactas (Biología, Física, Química, Matemática)",
       "Informática",
-      "Sistemas",
-      "Ciencias Exactas",
-      "Agronomía"
+      "Sistemas de Información",
+      "Desarrollo de Software",
+      "Computación",
+      "Telecomunicaciones"
     ],
     bannerImg: "/images/areas/banner-ingenio.webp",
     whatsappUrl: "https://chat.whatsapp.com/G7UJfXGmQOuCpLVRnpx4er?mode=gi_t",
@@ -115,7 +152,7 @@ export const areas: AreaData[] = [
     descripcionCorta:
       "Expresión artística, diseño del espacio y comunicación visual para transformar entornos y transmitir esperanza.",
     presentacion:
-      "El Área Creativa congrega a estudiantes de arquitectura, diseño gráfico e industrial, artes visuales y música. Creemos que la belleza es un camino privilegiado de encuentro y sanación: transformamos espacios comunitarios a través del color, diseñamos identidad visual con mensaje de esperanza y animamos la liturgia y los encuentros con el arte.",
+      "El Área Creativa congrega a estudiantes de diseño gráfico e industrial, artes visuales y música. Creemos que la belleza es un camino privilegiado de encuentro y sanación: transformamos espacios comunitarios a través del color, diseñamos identidad visual con mensaje de esperanza y animamos la liturgia y los encuentros con el arte.",
     queHacemos: [
       "Diseño e intervención artística de espacios comunitarios y murales participativos.",
       "Desarrollo de identidad gráfica y piezas de comunicación para campañas solidarias.",
@@ -123,11 +160,22 @@ export const areas: AreaData[] = [
       "Talleres creativos de arte y reciclaje para infancias y jóvenes de la comunidad."
     ],
     carreras: [
-      "Arquitectura",
       "Diseño Gráfico",
       "Diseño Industrial",
+      "Diseño de Interiores",
+      "Diseño de Indumentaria",
+      "Artes Plásticas",
       "Artes Visuales",
-      "Música"
+      "Cerámica",
+      "Música (Canto, Dirección Coral, Música Popular)",
+      "Danza",
+      "Teatro / Arte Dramático (licenciaturas y artes escénicas)",
+      "Cine",
+      "Producción Audiovisual y de Medios",
+      "Fotografía",
+      "Comunicación Digital e Interactiva",
+      "Publicidad",
+      "Marketing"
     ],
     bannerImg: "/images/areas/banner-creativa.webp",
     whatsappUrl:
@@ -165,11 +213,20 @@ export const areas: AreaData[] = [
     carreras: [
       "Medicina",
       "Enfermería",
-      "Kinesiología",
-      "Nutrición",
+      "Kinesiología y Fisiatría",
+      "Fonoaudiología",
+      "Obstetricia",
       "Odontología",
-      "Farmacia",
-      "Bioquímica"
+      "Nutrición",
+      "Bromatología",
+      "Bioquímica y Farmacia",
+      "Veterinaria",
+      "Instrumentación quirúrgica",
+      "Radiología",
+      "Hemoterapia",
+      "Anestesiología",
+      "Diagnóstico por imágenes",
+      "Oftalmología (técnicas)"
     ],
     bannerImg: "/images/areas/banner-salud.webp",
     whatsappUrl:
@@ -205,10 +262,22 @@ export const areas: AreaData[] = [
       "Acompañamiento a padres y docentes de comunidades en situación de vulnerabilidad."
     ],
     carreras: [
+      "Profesorados (Letras, Historia, Geografía, Filosofía, Ciencias Sagradas)",
+      "Idiomas (profesorados, traductorados, tecnicaturas)",
+      "Ciencias de la Educación",
+      "Educación Primaria",
+      "Educación Inicial",
+      "Educación para Personas Sordas",
+      "Pedagogía terapéutica en discapacidad (intelectual, visual, sordos)",
       "Psicología",
       "Psicopedagogía",
-      "Ciencias de la Educación",
-      "Profesorados"
+      "Terapia Ocupacional",
+      "Musicoterapia",
+      "Acompañante Terapéutico",
+      "Educación Física",
+      "Profesorado de Música y otros instrumentos, Danzas, Teatro / Arte Dramático",
+      "Turismo y Hotelería",
+      "Arqueología"
     ],
     bannerImg: "/images/areas/banner-psico-educacion.webp",
     whatsappUrl:
