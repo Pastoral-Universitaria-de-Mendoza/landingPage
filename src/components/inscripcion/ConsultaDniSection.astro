@@ -7,6 +7,21 @@ interface Props {
 }
 
 const { whatsappNumber, whatsappDisplay } = Astro.props;
+
+const certificadoBlocks = [
+  {
+    tipo: "certificado_regular",
+    titulo: "1. Certificado de alumno regular",
+    subtitulo: "Constancia de alumno regular o certificado de título (PDF o imagen, hasta 8 MB).",
+    btnLabel: "Subir certificado",
+  },
+  {
+    tipo: "certificado_taller",
+    titulo: "2. Certificado del taller de Protección",
+    subtitulo: "Taller «Protección de niños, niñas, adolescentes y adultos en situación de vulnerabilidad» (PDF o imagen, hasta 8 MB).",
+    btnLabel: "Subir certificado del taller",
+  },
+] as const;
 ---
 
 <div id="consulta-wrapper" role="tabpanel" aria-labelledby="tab-consulta" class="hidden space-y-6">
@@ -128,35 +143,67 @@ const { whatsappNumber, whatsappDisplay } = Astro.props;
     </div>
 
     <!-- Archivos subidos -->
-    <div class="space-y-3 pt-5 border-t border-base-content/15">
-      <h4 class="font-heading text-base text-base-content">Documentación adjunta</h4>
-      <div id="res-archivos" class="space-y-2 text-sm"></div>
-
-      <form id="upload-cert-form" class="hidden bg-base-100/80 border border-base-content/15 p-4 rounded-2xl space-y-3">
-        <p class="font-sans text-xs text-base-content/75">
-          Subí tu certificado de alumno regular o certificado de título en PDF o imagen (hasta 8 MB):
-        </p>
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <input
-            type="file"
-            id="consulta-cert-file"
-            accept=".pdf,image/*"
-            class="file-input file-input-sm file-input-secondary w-full sm:flex-1 bg-base-200 rounded-xl"
-            required
-          />
-          <button
-            type="submit"
-            id="btn-upload-cert"
-            class="btn btn-sm btn-secondary text-secondary-content font-heading rounded-xl px-5 shrink-0"
-          >
-            Subir certificado
-          </button>
+    <div class="space-y-4 pt-5 border-t border-base-content/15">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-heading text-base text-base-content">Documentación adjunta</h4>
+          <p class="font-sans text-xs text-base-content/75">
+            Podés subir cada certificado por separado en PDF, JPG, PNG o WebP (hasta 8 MB).
+          </p>
         </div>
-      </form>
+        <span id="doc-progress-pill" class="badge badge-sm font-heading"></span>
+      </div>
 
       <div id="consulta-upload-msg" role="status" class="alert alert-success hidden text-sm rounded-2xl">
         <span id="consulta-upload-text"></span>
       </div>
+
+      <div id="consulta-upload-error" role="alert" class="alert alert-error hidden text-sm rounded-2xl">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+        <span id="consulta-upload-error-text"></span>
+      </div>
+
+      <div class="space-y-3">
+        {certificadoBlocks.map((cert) => (
+          <div class="bg-base-100/80 border border-base-content/15 p-4 rounded-2xl space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <h5 id={`title-${cert.tipo}`} class="font-heading text-sm sm:text-base text-secondary">
+                  {cert.titulo}
+                </h5>
+                <p class="font-sans text-xs text-base-content/75">{cert.subtitulo}</p>
+              </div>
+              <span id={`badge-${cert.tipo}`} class="badge badge-sm font-sans shrink-0"></span>
+            </div>
+
+            <div id={`files-${cert.tipo}`} class="space-y-1.5 text-sm"></div>
+
+            <form data-upload-tipo={cert.tipo} class="hidden space-y-2.5 pt-1">
+              <p id={`hint-${cert.tipo}`} class="font-sans text-xs text-base-content/75"></p>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  type="file"
+                  id={`file-${cert.tipo}`}
+                  accept=".pdf,image/*"
+                  class="file-input file-input-sm file-input-secondary w-full sm:flex-1 bg-base-200 rounded-xl"
+                  required
+                />
+                <button
+                  type="submit"
+                  id={`btn-upload-${cert.tipo}`}
+                  class="btn btn-sm btn-secondary text-secondary-content font-heading rounded-xl px-5 shrink-0"
+                >
+                  {cert.btnLabel}
+                </button>
+              </div>
+            </form>
+          </div>
+        ))}
+      </div>
+
+      <div id="res-archivos-otros" class="hidden space-y-2 text-sm"></div>
     </div>
   </section>
 </div>

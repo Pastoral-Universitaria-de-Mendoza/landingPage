@@ -28,3 +28,22 @@ export function getAgeFromDob(dob: string, refDate = new Date()): number | null 
   if (m < 0 || (m === 0 && refDate.getUTCDate() < birth.getUTCDate())) age--;
   return age;
 }
+
+export type CertTipo = "certificado_regular" | "certificado_taller";
+export type CertEstado = "pendiente" | "en_revision" | "aprobado" | "rechazado";
+
+export function resolveCertStatus(
+  insEstado: string | undefined,
+  archivos: ReadonlyArray<{ tipo: string; estado_revision: string }>,
+  tipo: CertTipo,
+): CertEstado {
+  if (insEstado === "aprobado") return "aprobado";
+  if (insEstado === "rechazado") return "rechazado";
+  const matching = archivos.filter((a) => a.tipo === tipo);
+  if (matching.some((a) => a.estado_revision === "aprobado")) return "aprobado";
+  if (insEstado === "en_revision" || matching.some((a) => a.estado_revision === "pendiente")) {
+    return "en_revision";
+  }
+  if (matching.length > 0 && matching[0].estado_revision === "rechazado") return "rechazado";
+  return "pendiente";
+}
