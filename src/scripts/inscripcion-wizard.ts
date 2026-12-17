@@ -1,10 +1,13 @@
 import {
   MAX_CERT_FILE_BYTES,
+  type CertEstado,
+  type CertTipo,
   getAgeFromDob,
   isValidDni,
   isValidEmail,
   isValidPhone,
   normalizeDni,
+  resolveCertStatus,
 } from "./inscripcion-validation";
 
 export function initInscripcionWizard() {
@@ -442,7 +445,16 @@ export function initInscripcionWizard() {
     if (file.size > MAX_CERT_FILE_BYTES) {
       throw new Error("El archivo supera el límite de 8 MB.");
     }
-    if (file.type.startsWith("image/") && file.type !== "image/gif") {
+    const lowerName = file.name.toLowerCase();
+    const mimeLower = (file.type || "").toLowerCase();
+    if (/\.(heic|heif)$/i.test(lowerName) || mimeLower === "image/heic" || mimeLower === "image/heif") {
+      throw new Error(
+        "Las fotos en formato HEIC (iPhone) no son compatibles. Guardala como JPG/PNG o sacá una captura de pantalla.",
+      );
+    }
+    const isImageMime = mimeLower.startsWith("image/") && mimeLower !== "image/gif";
+    const isImageExt = /\.(jpe?g|png|webp)$/i.test(lowerName);
+    if (isImageMime || (!mimeLower && isImageExt)) {
       const img = new Image();
       const url = URL.createObjectURL(file);
       try {
@@ -471,6 +483,10 @@ export function initInscripcionWizard() {
         URL.revokeObjectURL(url);
       }
     }
+    const isPdf = mimeLower === "application/pdf" || lowerName.endsWith(".pdf");
+    if (!isPdf) {
+      throw new Error("Formato de archivo no permitido. Usá PDF, JPG, PNG o WebP.");
+    }
     const dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
@@ -479,7 +495,7 @@ export function initInscripcionWizard() {
     });
     return {
       nombreArchivo: file.name,
-      mimeType: file.type || "application/pdf",
+      mimeType: "application/pdf",
       dataBase64: dataUrl,
     };
   }
@@ -758,39 +774,111 @@ export function initInscripcionWizard() {
         nombre_archivo: string;
         estado_revision: string;
       }> = data.archivos ?? [];
-      const tieneCertSubido = archivosList.some(
-        (a) => a.tipo === "certificado_regular" && a.estado_revision !== "rechazado",
-      );
-      document.getElementById("upload-cert-form")?.classList.toggle("hidden", tieneCertSubido);
 
-      const archEl = document.getElementById("res-archivos")!;
-      archEl.replaceChildren();
-      if (!archivosList.length) {
-        const emptyP = document.createElement("p");
-        emptyP.className = "text-xs sm:text-sm text-base-content/65 italic py-1";
-        emptyP.textContent = "Todavía no subiste tu certificado de alumno regular o certificado de título.";
-        archEl.appendChild(emptyP);
-      } else {
-        archivosList.forEach((a) => {
+      const certBadgeInfo: Record<CertEstado, { label: string; cls: string }> = {
+        aprobado: { label: "Aprobado", cls: "badge-success text-success-content" },
+        en_revision: { label: "En revisión", cls: "badge-warning text-warning-content" },
+        rechazado: { label: "Rechazado — volver a subir", cls: "badge-error text-error-content" },
+        pendiente: { label: "Pendiente de carga", cls: "badge-outline border-base-content/30" },
+      };
+
+      const renderCertBlock = (tipo: CertTipo, insEstado: string | undefined) => {
+        const estado = resolveCertStatus(insEstado, archivosList, tipo);
+        const badgeEl = document.getElementById(`badge-${tipo}`);
+        if (badgeEl) {
+          const info = certBadgeInfo[estado];
+          badgeEl.textContent = info.label;
+          badgeEl.className = `badge badge-sm font-sans shrink-0 ${info.cls}`;
+        }
+
+        const filesEl = document.getElementById(`files-${tipo}`);
+        if (filesEl) {
+          filesEl.replaceChildren();
+          archivosList
+            .filter((a) => a.tipo === tipo)
+            .forEach((a) => {
+              const row = document.createElement("div");
+              row.className =
+                "bg-base-200/70 border border-base-content/10 px-3 py-2 rounded-xl flex justify-between items-center gap-2 text-xs sm:text-sm";
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "truncate";
+              nameSpan.textContent = a.nombre_archivo;
+              const revBadge = document.createElement("span");
+              revBadge.className =
+                "badge badge-xs shrink-0 " +
+                (a.estado_revision === "aprobado"
+                  ? "badge-success text-success-content"
+                  : a.estado_revision === "rechazado"
+                    ? "badge-error text-error-content"
+                    : "badge-warning text-warning-content");
+              revBadge.textContent = a.estado_revision;
+              row.append(nameSpan, revBadge);
+              filesEl.appendChild(row);
+            });
+        }
+
+        const formEl = document.querySelector<HTMLFormElement>(`form[data-upload-tipo="${tipo}"]`);
+        const hintEl = document.getElementById(`hint-${tipo}`);
+        const canUpload = estado === "pendiente" || estado === "rechazado";
+        formEl?.classList.toggle("hidden", !canUpload);
+        if (hintEl) {
+          if (estado === "rechazado") {
+            hintEl.textContent = "El archivo anterior fue rechazado. Subí uno nuevo legible en PDF o imagen:";
+            hintEl.className = "font-sans text-xs text-error font-semibold";
+          } else {
+            hintEl.textContent = "Seleccioná el archivo en PDF, JPG, PNG o WebP (hasta 8 MB):";
+            hintEl.className = "font-sans text-xs text-base-content/75";
+          }
+        }
+        return estado;
+      };
+
+      const titleRegular = document.getElementById("title-certificado_regular");
+      if (titleRegular) {
+        titleRegular.textContent =
+          ins.tipo_participante === "Joven Profesional"
+            ? "1. Certificado de título / analítico"
+            : "1. Certificado de alumno regular";
+      }
+
+      const stRegular = renderCertBlock("certificado_regular", ins.estado_certificado);
+      const stTaller = renderCertBlock("certificado_taller", ins.estado_certificado_taller);
+
+      const doneCount =
+        (stRegular === "aprobado" || stRegular === "en_revision" ? 1 : 0) +
+        (stTaller === "aprobado" || stTaller === "en_revision" ? 1 : 0);
+      const progressPill = document.getElementById("doc-progress-pill");
+      if (progressPill) {
+        progressPill.textContent = `${doneCount} / 2 cargados`;
+        progressPill.className =
+          "badge badge-sm font-heading " +
+          (doneCount === 2 ? "badge-success text-success-content" : "badge-warning text-warning-content");
+      }
+
+      const otrosEl = document.getElementById("res-archivos-otros");
+      if (otrosEl) {
+        otrosEl.replaceChildren();
+        const otros = archivosList.filter(
+          (a) => a.tipo !== "certificado_regular" && a.tipo !== "certificado_taller",
+        );
+        otrosEl.classList.toggle("hidden", otros.length === 0);
+        otros.forEach((a) => {
           const row = document.createElement("div");
-          row.className = "bg-base-100/80 border border-base-content/10 px-3.5 py-2.5 rounded-xl flex justify-between items-center text-xs sm:text-sm";
+          row.className =
+            "bg-base-100/80 border border-base-content/10 px-3.5 py-2.5 rounded-xl flex justify-between items-center text-xs sm:text-sm";
           const labelSpan = document.createElement("span");
-          const prefix =
-            a.tipo === "certificado_regular"
-              ? "Certificado Alumno Regular / Título"
-              : a.tipo === "certificado_taller"
-                ? "Certificado Taller Protección"
-                : `Comprobante Cuota ${a.cuota_numero || 1} ($${a.monto_declarado || 0})`;
-          labelSpan.textContent = `${prefix} — ${a.nombre_archivo}`;
+          labelSpan.textContent = `Comprobante Cuota ${a.cuota_numero || 1} ($${a.monto_declarado || 0}) — ${a.nombre_archivo}`;
           const badgeSpan = document.createElement("span");
-          badgeSpan.className = "badge badge-xs " + (
-            a.estado_revision === "aprobado" ? "badge-success text-success-content" :
-            a.estado_revision === "rechazado" ? "badge-error text-error-content" :
-            "badge-warning text-warning-content"
-          );
+          badgeSpan.className =
+            "badge badge-xs " +
+            (a.estado_revision === "aprobado"
+              ? "badge-success text-success-content"
+              : a.estado_revision === "rechazado"
+                ? "badge-error text-error-content"
+                : "badge-warning text-warning-content");
           badgeSpan.textContent = a.estado_revision;
           row.append(labelSpan, badgeSpan);
-          archEl.appendChild(row);
+          otrosEl.appendChild(row);
         });
       }
       resEl.classList.remove("hidden");
@@ -808,55 +896,72 @@ export function initInscripcionWizard() {
   document.getElementById("consulta-form")!.addEventListener("submit", (e) => {
     e.preventDefault();
     document.getElementById("consulta-upload-msg")?.classList.add("hidden");
+    document.getElementById("consulta-upload-error")?.classList.add("hidden");
     const dniVal = (document.getElementById("consulta-dni") as HTMLInputElement).value;
     const nombreVal = (document.getElementById("consulta-nombre") as HTMLInputElement).value;
     void runConsulta(dniVal, nombreVal);
   });
 
-  document.getElementById("upload-cert-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById("consulta-upload-msg")!;
-    const msgText = document.getElementById("consulta-upload-text") || msgEl;
-    const errEl = document.getElementById("consulta-error")!;
-    const errText = document.getElementById("consulta-error-text") || errEl;
-    const btnUpload = document.getElementById("btn-upload-cert") as HTMLButtonElement | null;
-    const fileInput = document.getElementById("consulta-cert-file") as HTMLInputElement;
-    const file = fileInput.files?.[0];
-    if (!file || !activeConsultaDni || !activeConsultaNombre) return;
+  document.querySelectorAll<HTMLFormElement>("form[data-upload-tipo]").forEach((uploadForm) => {
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tipo = uploadForm.dataset.uploadTipo as CertTipo | undefined;
+      if (!tipo || !activeConsultaDni || !activeConsultaNombre) return;
 
-    msgEl.classList.add("hidden");
-    errEl.classList.add("hidden");
-    if (btnUpload) {
-      btnUpload.disabled = true;
-      btnUpload.textContent = "Subiendo...";
-    }
+      const msgEl = document.getElementById("consulta-upload-msg")!;
+      const msgText = document.getElementById("consulta-upload-text") || msgEl;
+      const errEl = document.getElementById("consulta-upload-error")!;
+      const errText = document.getElementById("consulta-upload-error-text") || errEl;
+      const btnUpload = document.getElementById(`btn-upload-${tipo}`) as HTMLButtonElement | null;
+      const fileInput = document.getElementById(`file-${tipo}`) as HTMLInputElement | null;
+      const file = fileInput?.files?.[0];
+      if (!file) return;
 
-    try {
-      const compressed = await readAndCompressFile(file);
-      const res = await fetch(`${API_URL}/api/public/adjuntos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dni: activeConsultaDni,
-          nombre_completo: activeConsultaNombre,
-          tipo: "certificado_regular",
-          ...compressed,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al subir el archivo.");
-      fileInput.value = "";
-      msgText.textContent = "¡Certificado subido correctamente! El equipo de inscripciones lo revisará pronto.";
-      msgEl.classList.remove("hidden");
-      await runConsulta(activeConsultaDni, activeConsultaNombre);
-    } catch (err) {
-      errText.textContent = err instanceof Error ? err.message : "Error al subir el certificado.";
-      errEl.classList.remove("hidden");
-    } finally {
+      const defaultBtnLabel = btnUpload?.textContent || "Subir certificado";
+      msgEl.classList.add("hidden");
+      errEl.classList.add("hidden");
       if (btnUpload) {
-        btnUpload.disabled = false;
-        btnUpload.textContent = "Subir certificado";
+        btnUpload.disabled = true;
+        btnUpload.textContent = "Subiendo...";
       }
-    }
+
+      try {
+        const compressed = await readAndCompressFile(file);
+        const res = await fetch(`${API_URL}/api/public/adjuntos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dni: activeConsultaDni,
+            nombre_completo: activeConsultaNombre,
+            tipo,
+            ...compressed,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 413) {
+            throw new Error(
+              "El archivo es demasiado pesado para enviarse. Probá comprimiendo el PDF o subiendo una imagen más liviana.",
+            );
+          }
+          throw new Error((data as { error?: string }).error || "Error al subir el archivo.");
+        }
+        if (fileInput) fileInput.value = "";
+        const label =
+          tipo === "certificado_taller" ? "Certificado del taller" : "Certificado";
+        msgText.textContent = `¡${label} subido correctamente! El equipo de inscripciones lo revisará pronto.`;
+        msgEl.classList.remove("hidden");
+        await runConsulta(activeConsultaDni, activeConsultaNombre);
+      } catch (err) {
+        errText.textContent = err instanceof Error ? err.message : "Error al subir el certificado.";
+        errEl.classList.remove("hidden");
+        errEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } finally {
+        if (btnUpload) {
+          btnUpload.disabled = false;
+          btnUpload.textContent = defaultBtnLabel;
+        }
+      }
+    });
   });
 }
