@@ -166,9 +166,9 @@ export const SALUD_CALENDAR_URL =
   new URLSearchParams({
     action: "TEMPLATE",
     text: "Convivencia de Salud - Manos a la Obra 2026",
-    dates: "20261220T110000/20261220T200000",
+    dates: "20261223/20261224",
     ctz: "America/Argentina/Mendoza",
-    location: "Dr. Alfredo Metraux 2930, Ciudad, Mendoza",
+    location: "Ciudad, Mendoza",
     details:
-      "¡Sumate a la convivencia de Salud! Antes de salir a terreno, nos juntamos para conocernos y capacitarnos en: RCP, primeros auxilios y abordaje interdisciplinario. No hace falta experiencia previa, ¡aprendemos entre todos!",
+      "¡Sumate a la convivencia de Salud! Antes de salir a terreno, nos juntamos para conocernos y capacitarnos en: RCP, primeros auxilios y abordaje interdisciplinario. No hace falta experiencia previa, ¡aprendemos entre todos! Ubicación y horario a definir por WhatsApp.",
   }).toString();
