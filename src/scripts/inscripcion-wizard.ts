@@ -6,6 +6,7 @@ import {
   isValidDni,
   isValidEmail,
   isValidPhone,
+  normalizeAreaKey,
   normalizeDni,
   resolveCertStatus,
 } from "./inscripcion-validation";
@@ -24,8 +25,91 @@ export function initInscripcionWizard() {
   let activeConsultaDni = "";
   let activeConsultaNombre = "";
   let isClosed = false;
+  let disabledAreas = new Set<string>();
   let montoTotalConfig = "$30.000";
   const MONTO_DIA_VISITA = "$10.000";
+
+  function applyDisabledAreas(rawList: unknown) {
+    disabledAreas = new Set(
+      Array.isArray(rawList)
+        ? rawList.map((a) => normalizeAreaKey(String(a))).filter(Boolean)
+        : [],
+    );
+
+    const radios = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="area_pertenencia"]'));
+    let clearedAreaName: string | null = null;
+    let enabledCount = 0;
+
+    for (const radio of radios) {
+      const slug = radio.dataset.areaSlug || "";
+      const isDisabled = disabledAreas.has(normalizeAreaKey(radio.value));
+      if (!isDisabled) enabledCount++;
+      radio.disabled = isDisabled;
+      if (isDisabled && radio.checked) {
+        radio.checked = false;
+        clearedAreaName = radio.value;
+      }
+
+      const card = slug ? form.querySelector<HTMLElement>(`[data-area-card="${slug}"]`) : null;
+      if (card) {
+        card.classList.toggle("opacity-60", isDisabled);
+        card.classList.toggle("hover:border-secondary", !isDisabled);
+      }
+
+      const label = radio.closest("label");
+      if (label) {
+        label.classList.toggle("cursor-not-allowed", isDisabled);
+        label.classList.toggle("cursor-pointer", !isDisabled);
+      }
+
+      const closedBadge = slug ? form.querySelector<HTMLElement>(`[data-area-closed-badge="${slug}"]`) : null;
+      closedBadge?.classList.toggle("hidden", !isDisabled);
+
+      const modalBtn = slug
+        ? document.querySelector<HTMLButtonElement>(`button[data-select-area-modal="${slug}"]`)
+        : null;
+      if (modalBtn) {
+        if (!modalBtn.dataset.baseLabel) modalBtn.dataset.baseLabel = modalBtn.textContent?.trim() || "";
+        modalBtn.disabled = isDisabled;
+        modalBtn.textContent = isDisabled ? "Sin cupo disponible" : modalBtn.dataset.baseLabel;
+      }
+    }
+
+    const projSelect = form.querySelector<HTMLSelectElement>('select[name="proyecto_area"]');
+    if (projSelect) {
+      for (const opt of Array.from(projSelect.options)) {
+        if (!opt.value) continue;
+        if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent?.trim() || opt.value;
+        const isDisabled = disabledAreas.has(normalizeAreaKey(opt.value));
+        opt.disabled = isDisabled;
+        opt.textContent = isDisabled ? `${opt.dataset.baseLabel} (Sin cupo)` : opt.dataset.baseLabel;
+        if (isDisabled && projSelect.value === opt.value) {
+          projSelect.value = "";
+          if (!clearedAreaName) clearedAreaName = opt.value;
+        }
+      }
+    }
+
+    const statusBanner = document.getElementById("areas-status-banner");
+    if (statusBanner) {
+      if (enabledCount === 0 && radios.length > 0) {
+        statusBanner.textContent =
+          "Por el momento no hay áreas con cupo disponible para nuevas inscripciones.";
+        statusBanner.classList.remove("hidden");
+      } else if (clearedAreaName) {
+        statusBanner.textContent =
+          `El área ${clearedAreaName} ya no tiene cupo disponible. Elegí otra área para continuar.`;
+        statusBanner.classList.remove("hidden");
+      } else {
+        statusBanner.classList.add("hidden");
+      }
+    }
+
+    if (clearedAreaName) {
+      syncConditionals();
+      saveDraft();
+    }
+  }
 
   const form = document.getElementById("mo-form") as HTMLFormElement;
   const stepNodes = Array.from(document.querySelectorAll<HTMLElement>("[data-step]"));
@@ -124,7 +208,7 @@ export function initInscripcionWizard() {
       const radio = slug
         ? form.querySelector<HTMLInputElement>(`input[name="area_pertenencia"][data-area-slug="${slug}"]`)
         : null;
-      if (radio) {
+      if (radio && !radio.disabled) {
         radio.checked = true;
         syncConditionals();
         saveDraft();
@@ -365,8 +449,17 @@ export function initInscripcionWizard() {
     if (stepIdx === 3) {
       const tipoPart = getRadio("tipo_participante");
       if (!tipoPart) return { msg: "Seleccioná qué tipo de participante sos.", field: "tipo_participante" };
-      if (tipoPart === "Referente de Área" && !getVal("proyecto_area")) {
-        return { msg: "Seleccioná el proyecto o área del que sos referente.", field: "proyecto_area" };
+      if (tipoPart === "Referente de Área") {
+        const proyectoArea = getVal("proyecto_area");
+        if (!proyectoArea) {
+          return { msg: "Seleccioná el proyecto o área del que sos referente.", field: "proyecto_area" };
+        }
+        if (disabledAreas.has(normalizeAreaKey(proyectoArea))) {
+          return {
+            msg: `El área ${proyectoArea} no se encuentra disponible en este momento.`,
+            field: "proyecto_area",
+          };
+        }
       }
       if (tipoPart === "Equipo General del Manos" && !getVal("rol_equipo_general")) {
         return { msg: "Seleccioná tu rol en el Equipo General.", field: "rol_equipo_general" };
@@ -383,7 +476,24 @@ export function initInscripcionWizard() {
         if (!getVal("universidad")) return { msg: "Ingresá en qué Universidad estudiás.", field: "universidad" };
         if (!getVal("carrera")) return { msg: "Ingresá tu carrera.", field: "carrera" };
       }
-      if (!getRadio("area_pertenencia")) return { msg: "Seleccioná el área a la que pertenecés.", field: "area_pertenencia" };
+      const areaSeleccionada = getRadio("area_pertenencia");
+      if (!areaSeleccionada) {
+        const hasAnyArea = Array.from(
+          form.querySelectorAll<HTMLInputElement>('input[name="area_pertenencia"]'),
+        ).some((r) => !r.disabled);
+        return {
+          msg: hasAnyArea
+            ? "Seleccioná el área a la que pertenecés."
+            : "Por el momento no hay áreas disponibles para nuevas inscripciones.",
+          field: hasAnyArea ? "area_pertenencia" : undefined,
+        };
+      }
+      if (disabledAreas.has(normalizeAreaKey(areaSeleccionada))) {
+        return {
+          msg: `El área ${areaSeleccionada} no se encuentra disponible en este momento. Elegí otra área.`,
+          field: "area_pertenencia",
+        };
+      }
       if (!getRadio("disponibilidad_hospitalidad")) {
         return { msg: "Indicá tu disponibilidad para alojamiento o transporte.", field: "disponibilidad_hospitalidad" };
       }
@@ -650,6 +760,7 @@ export function initInscripcionWizard() {
         btnNext.disabled = true;
         btnSubmit.disabled = true;
       }
+      applyDisabledAreas(cfg.areas_deshabilitadas);
       montoTotalConfig =
         cfg.monto_total && cfg.monto_total !== "A definir" ? cfg.monto_total : "$30.000";
       document.getElementById("cfg-monto-total")!.textContent =

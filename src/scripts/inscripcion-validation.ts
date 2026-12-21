@@ -47,3 +47,10 @@ export function resolveCertStatus(
   if (matching.length > 0 && matching[0].estado_revision === "rechazado") return "rechazado";
   return "pendiente";
 }
+
+export function normalizeAreaKey(raw: string): string {
+  const key = raw.trim().toUpperCase();
+  return key === "PSICOEDUCACIÓN" || key === "PSICOEDUCACION" || key === "PSICO-EDUCACION"
+    ? "PSICO-EDUCACIÓN"
+    : key;
+}
