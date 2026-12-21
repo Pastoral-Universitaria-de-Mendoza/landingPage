@@ -5,6 +5,7 @@ import {
   isValidDni,
   isValidEmail,
   isValidPhone,
+  normalizeAreaKey,
   normalizeDni,
 } from "../src/scripts/inscripcion-validation.ts";
 
@@ -27,5 +28,11 @@ assert.equal(getAgeFromDob("2008-11-25", ref), 18);
 assert.equal(getAgeFromDob("2008-11-26", ref), 17);
 assert.equal(getAgeFromDob("invalid", ref), null);
 assert.equal(getAgeFromDob("2000-99-99", ref), null);
+
+assert.equal(normalizeAreaKey("salud"), "SALUD");
+assert.equal(normalizeAreaKey("  Sociales  "), "SOCIALES");
+assert.equal(normalizeAreaKey("psico-educacion"), "PSICO-EDUCACIÓN");
+assert.equal(normalizeAreaKey("psicoeducación"), "PSICO-EDUCACIÓN");
+assert.equal(normalizeAreaKey("PSICO-EDUCACIÓN"), "PSICO-EDUCACIÓN");
 
 console.log("inscripcion-validation tests passed!");
