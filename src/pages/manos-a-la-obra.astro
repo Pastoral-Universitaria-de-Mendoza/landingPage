@@ -27,6 +27,8 @@ const trayectoria = [
     description="Iniciativa donde los estudiantes universitarios ponen sus conocimientos específicos, talentos y formación profesional al servicio de comunidades en situación de vulnerabilidad o necesidad, vinculando experiencialmente la fe con la realidad cotidiana."
     ctaText="¡INSCRIBIRME AL MO 2026!"
     ctaHref="/manos-a-la-obra/inscripcion"
+    ctaClosedText="CONSULTAR MI INSCRIPCIÓN"
+    ctaClosedHref="/manos-a-la-obra/inscripcion?modo=consulta"
     logoSrc="/images/logo-manos.png"
     logoAlt="Manos a la Obra - Proyecto Universitario Solidario"
     logoWidth={471}
@@ -43,7 +45,11 @@ const trayectoria = [
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div class="space-y-4 max-w-2xl">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="badge badge-secondary font-display text-xs tracking-wider uppercase px-3 py-1.5 h-auto rounded-md whitespace-normal text-left">
+              <span
+                data-mo-text-closed="Inscripciones cerradas · Edición 2026"
+                data-mo-badge-closed
+                class="badge badge-secondary font-display text-xs tracking-wider uppercase px-3 py-1.5 h-auto rounded-md whitespace-normal text-left"
+              >
                 ¡Inscripciones Abiertas! · Edición 2026
               </span>
               <span class="badge badge-outline border-secondary text-secondary font-heading text-xs px-3 py-1.5 h-auto rounded-md">
@@ -51,9 +57,16 @@ const trayectoria = [
               </span>
             </div>
 
-            <h2 class="font-heading text-3xl sm:text-4xl text-base-content leading-tight">
+            <h2
+              data-mo-text-closed="Manos a la Obra 2026 en Carrodilla"
+              class="font-heading text-3xl sm:text-4xl text-base-content leading-tight"
+            >
               Sumate a <span class="text-secondary">Manos a la Obra 2026</span> en Carrodilla
             </h2>
+
+            <p data-mo-show-closed class="hidden font-sans text-sm sm:text-base text-base-content/80 leading-relaxed max-w-[58ch]">
+              El período de inscripciones generales ya cerró. Si ya te registraste, podés consultar tu estado y subir tu documentación.
+            </p>
 
             
 
@@ -73,12 +86,14 @@ const trayectoria = [
           <div class="shrink-0 flex flex-col items-stretch lg:items-center gap-3">
             <a
               href="/manos-a-la-obra/inscripcion"
+              data-mo-hide-closed
               class="btn btn-secondary text-secondary-content font-heading text-base sm:text-lg px-7 py-3.5 h-auto rounded-2xl border-0 shadow-lg inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
             >
               Completar Inscripción →
             </a>
             <a
               href="/manos-a-la-obra/inscripcion?modo=consulta"
+              data-mo-promote-closed
               class="btn btn-outline border-base-content/30 text-base-content hover:border-secondary hover:text-secondary font-heading text-sm px-5 py-2.5 h-auto rounded-2xl text-center"
             >
               Consultar mi inscripción

@@ -7,6 +7,8 @@ interface Props {
   description: string;
   ctaText: string;
   ctaHref: string;
+  ctaClosedText?: string;
+  ctaClosedHref?: string;
   logoSrc: string;
   logoAlt: string;
   logoWidth: number;
@@ -21,6 +23,8 @@ const {
   description,
   ctaText,
   ctaHref,
+  ctaClosedText,
+  ctaClosedHref,
   logoSrc,
   logoAlt,
   logoWidth,
@@ -54,6 +58,8 @@ const isExternalCta = ctaHref.startsWith("http");
           href={ctaHref}
           target={isExternalCta ? "_blank" : undefined}
           rel={isExternalCta ? "noopener noreferrer" : undefined}
+          data-mo-text-closed={ctaClosedText}
+          data-mo-href-closed={ctaClosedHref}
           class="btn btn-accent font-heading text-base px-6 py-3 h-auto rounded-2xl border-0"
         >
           {ctaText}

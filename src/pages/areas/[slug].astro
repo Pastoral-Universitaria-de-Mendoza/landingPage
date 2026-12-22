@@ -69,6 +69,8 @@ const { area } = Astro.props;
         <div class="pt-4 flex flex-wrap items-center gap-4">
           <a
             href={`/manos-a-la-obra/inscripcion?area=${area.slug}`}
+            data-mo-text-closed="Consultar mi inscripción →"
+            data-mo-href-closed="/manos-a-la-obra/inscripcion?modo=consulta"
             class="btn btn-secondary text-secondary-content font-heading text-sm sm:text-base px-6 py-3 rounded-2xl border-0 shadow-lg inline-flex items-center gap-2 transition-transform hover:scale-105 active:scale-95"
           >
             Inscribirme al Manos en {area.nombre} →
