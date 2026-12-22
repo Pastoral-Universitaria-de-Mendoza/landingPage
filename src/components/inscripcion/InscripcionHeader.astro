@@ -3,7 +3,7 @@
 
 <header class="space-y-5">
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-base-content/15 pb-6">
-    <div class="space-y-2">
+    <div class="space-y-2 min-w-0">
       <a
         href="/manos-a-la-obra"
         class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-heading text-secondary hover:text-secondary/80 hover:-translate-x-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded-lg py-0.5"
@@ -14,7 +14,7 @@
         <span>Volver a Manos a la Obra</span>
       </a>
 
-      <h1 class="font-display text-secondary text-[clamp(2.1rem,4.8vw,3.4rem)] leading-none tracking-tight">
+      <h1 class="font-display text-secondary text-[clamp(1.7rem,4.8vw,3.4rem)] leading-none tracking-tight break-words">
         INSCRIPCIÓN MO 2026
       </h1>
 
@@ -69,17 +69,47 @@
     </div>
   </div>
 
-  <div id="closed-banner" class="hidden bg-warning/15 border border-warning/30 text-base-content rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
-    <div class="p-2 bg-warning/20 text-warning rounded-xl shrink-0">
-      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-      </svg>
-    </div>
-    <div class="space-y-1 text-sm">
-      <p class="font-heading text-base font-bold text-warning-content">Inscripciones generales cerradas</p>
-      <p class="text-base-content/85">
-        El período de nuevas inscripciones generales ha concluido por el momento. Si ya realizaste tu registro, podés consultar tu estado y subir tu documentación desde la pestaña <strong>Ya me inscribí</strong>.
-      </p>
+  <div
+    id="closed-banner"
+    role="status"
+    class="hidden bg-base-200 border border-base-content/15 border-l-4 border-l-secondary text-base-content rounded-2xl p-5 sm:p-6"
+  >
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <div
+          class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0 mt-0.5"
+          aria-hidden="true"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+          </svg>
+        </div>
+        <div class="space-y-1.5 max-w-[60ch]">
+          <h2 class="font-heading text-lg sm:text-xl text-base-content leading-snug">
+            Inscripciones generales cerradas
+          </h2>
+          <p class="font-sans text-sm text-base-content/80 leading-relaxed">
+            El período para nuevas inscripciones ya cerró. Si ya te registraste, consultá tu estado y subí tu documentación desde <strong class="text-base-content">Ya me inscribí</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:items-center gap-1.5 shrink-0 w-full sm:w-auto">
+        <button
+          type="button"
+          id="btn-banner-consulta"
+          class="btn btn-secondary text-secondary-content font-heading text-sm rounded-xl px-5 border-0 w-full sm:w-auto cursor-pointer"
+        >
+          Consultar mi inscripción
+        </button>
+        <button
+          type="button"
+          id="btn-banner-contacto"
+          class="btn btn-ghost btn-xs text-base-content/75 hover:text-secondary font-sans font-normal underline underline-offset-4 decoration-base-content/30 hover:decoration-secondary rounded-lg px-2 py-1 h-auto min-h-0 w-full sm:w-auto cursor-pointer"
+        >
+          ¿Dudas? Escribir al equipo
+        </button>
+      </div>
     </div>
   </div>
 </header>

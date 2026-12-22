@@ -10,6 +10,7 @@ import {
   normalizeDni,
   resolveCertStatus,
 } from "./inscripcion-validation";
+import { fetchPublicMoConfig } from "./mo-status";
 
 export function initInscripcionWizard() {
   const root = document.getElementById("inscripcion-root");
@@ -125,6 +126,10 @@ export function initInscripcionWizard() {
   const wizardWrapper = document.getElementById("wizard-wrapper")!;
   const consultaWrapper = document.getElementById("consulta-wrapper")!;
   const successScreen = document.getElementById("success-screen")!;
+  const closedBanner = document.getElementById("closed-banner");
+  const btnBannerConsulta = document.getElementById("btn-banner-consulta");
+  const btnBannerContacto = document.getElementById("btn-banner-contacto");
+  let activeMode: "nueva" | "consulta" = "nueva";
 
   const getVal = (name: string) => {
     const item = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
@@ -218,19 +223,38 @@ export function initInscripcionWizard() {
     });
   });
 
+  function syncClosedBanner() {
+    const showClosedBanner = isClosed && activeMode === "nueva";
+    closedBanner?.classList.toggle("hidden", !showClosedBanner);
+    if (isClosed && !FORM_DEV_MODE) {
+      wizardWrapper.classList.add("hidden");
+    } else if (activeMode === "nueva" && successScreen.classList.contains("hidden")) {
+      wizardWrapper.classList.remove("hidden");
+    }
+  }
+
   function switchMode(mode: "nueva" | "consulta") {
+    activeMode = mode;
     const isConsulta = mode === "consulta";
     tabConsulta.classList.toggle("tab-active", isConsulta);
     tabConsulta.setAttribute("aria-selected", String(isConsulta));
     tabNueva.classList.toggle("tab-active", !isConsulta);
     tabNueva.setAttribute("aria-selected", String(!isConsulta));
-    wizardWrapper.classList.toggle("hidden", isConsulta);
+    wizardWrapper.classList.toggle("hidden", isConsulta || (isClosed && !FORM_DEV_MODE));
     consultaWrapper.classList.toggle("hidden", !isConsulta);
     successScreen.classList.add("hidden");
+    syncClosedBanner();
   }
 
   tabNueva.addEventListener("click", () => switchMode("nueva"));
   tabConsulta.addEventListener("click", () => switchMode("consulta"));
+  btnBannerConsulta?.addEventListener("click", () => {
+    switchMode("consulta");
+    document.getElementById("consulta-dni")?.focus({ preventScroll: true });
+  });
+  btnBannerContacto?.addEventListener("click", () => {
+    contactoModal?.showModal();
+  });
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("modo") === "consulta") switchMode("consulta");
@@ -749,40 +773,34 @@ export function initInscripcionWizard() {
   });
 
   async function loadConfig() {
-    try {
-      const res = await fetch(`${API_URL}/api/public/config`);
-      if (!res.ok) return;
-      const cfg = await res.json();
-      if (!cfg) return;
-      if (cfg.inscripciones_abiertas === false) {
-        isClosed = true;
-        document.getElementById("closed-banner")!.classList.remove("hidden");
-        btnNext.disabled = true;
-        btnSubmit.disabled = true;
-      }
-      applyDisabledAreas(cfg.areas_deshabilitadas);
-      montoTotalConfig =
-        cfg.monto_total && cfg.monto_total !== "A definir" ? cfg.monto_total : "$30.000";
-      document.getElementById("cfg-monto-total")!.textContent =
-        getRadio("tipo_inscripcion") === "dia_visita" ? MONTO_DIA_VISITA : montoTotalConfig;
-      const montoTotalOptEl = document.getElementById("cfg-monto-total-opt");
-      if (montoTotalOptEl) montoTotalOptEl.textContent = montoTotalConfig;
-      const montoSenaEl = document.getElementById("cfg-monto-sena");
-      if (montoSenaEl) {
-        montoSenaEl.textContent =
-          cfg.monto_minimo_sena && cfg.monto_minimo_sena !== "A definir"
-            ? cfg.monto_minimo_sena
-            : "$10.000";
-      }
-      document.getElementById("cfg-alias")!.textContent = cfg.alias_pago || "MO2026PUM";
-      const titularEl = document.getElementById("cfg-titular")!;
-      titularEl.textContent = "A nombre de ";
-      const strongTitular = document.createElement("strong");
-      strongTitular.textContent = cfg.titular_pago || "Lucas Nicolas Gonzales Cortez";
-      titularEl.append(strongTitular, ` — ${cfg.entidad_pago || "Cuenta de NaranjaX"}`);
-    } catch {
-      // fallback defaults remain rendered
+    const cfg = await fetchPublicMoConfig(API_URL);
+    if (!cfg) return;
+    if (cfg.inscripciones_abiertas === false) {
+      isClosed = true;
+      btnNext.disabled = true;
+      btnSubmit.disabled = true;
+      syncClosedBanner();
     }
+    applyDisabledAreas(cfg.areas_deshabilitadas);
+    montoTotalConfig =
+      cfg.monto_total && cfg.monto_total !== "A definir" ? cfg.monto_total : "$30.000";
+    document.getElementById("cfg-monto-total")!.textContent =
+      getRadio("tipo_inscripcion") === "dia_visita" ? MONTO_DIA_VISITA : montoTotalConfig;
+    const montoTotalOptEl = document.getElementById("cfg-monto-total-opt");
+    if (montoTotalOptEl) montoTotalOptEl.textContent = montoTotalConfig;
+    const montoSenaEl = document.getElementById("cfg-monto-sena");
+    if (montoSenaEl) {
+      montoSenaEl.textContent =
+        cfg.monto_minimo_sena && cfg.monto_minimo_sena !== "A definir"
+          ? cfg.monto_minimo_sena
+          : "$10.000";
+    }
+    document.getElementById("cfg-alias")!.textContent = cfg.alias_pago || "MO2026PUM";
+    const titularEl = document.getElementById("cfg-titular")!;
+    titularEl.textContent = "A nombre de ";
+    const strongTitular = document.createElement("strong");
+    strongTitular.textContent = cfg.titular_pago || "Lucas Nicolas Gonzales Cortez";
+    titularEl.append(strongTitular, ` — ${cfg.entidad_pago || "Cuenta de NaranjaX"}`);
   }
   void loadConfig();
 
